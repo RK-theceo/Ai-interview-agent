@@ -1,16 +1,39 @@
+const Groq = require("groq-sdk");
+
+const groq = new Groq({
+apiKey: process.env.GROQ_API_KEY
+});
+
 const createCandidate = async (req, res) => {
 
 
 try {
 
-    console.log("Request received");
-
     const { message } = req.body;
 
-    console.log(message);
+    const completion = await groq.chat.completions.create({
+
+        messages: [
+            {
+                role: "system",
+                content: `
+                You are a professional technical interviewer.
+                Ask one interview question at a time.
+                Be realistic and adaptive.
+                `
+            },
+            {
+                role: "user",
+                content: message
+            }
+        ],
+
+        model: "llama-3.3-70b-versatile"
+
+    });
 
     res.json({
-        reply: "Tell me about yourself."
+        reply: completion.choices[0].message.content
     });
 
 } catch (error) {
@@ -29,19 +52,7 @@ try {
 const getCandidates = async (req, res) => {
 
 
-try {
-
-    res.json([]);
-
-} catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
-        message: error.message
-    });
-
-}
+res.json([]);
 
 
 };
